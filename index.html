@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DAY 02 // MEMORY RADAR</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none}
+body{background:#040711;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 16px;overflow-x:hidden}
+.hdr{text-align:center;width:100%;max-width:420px}
+.badge{display:inline-block;font-size:10px;letter-spacing:2px;color:#38bdf8;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);padding:4px 10px;border-radius:20px;margin-bottom:8px}
+h1{font-size:20px;color:#fff;letter-spacing:.5px}
+.sub{font-size:12px;color:#94a3b8;margin-top:4px}
+
+.map-box{position:relative;width:100%;max-width:420px;height:330px;background:radial-gradient(circle at 50% 50%,#0c1930 0%,#050a16 75%);border:1px solid rgba(56,189,248,.3);border-radius:20px;margin:12px 0;overflow:hidden;box-shadow:0 0 35px rgba(56,189,248,.1)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.07) 1px,transparent 1px);background-size:28px 28px}
+.city-tag{position:absolute;bottom:10px;right:14px;font-size:10px;letter-spacing:2px;color:rgba(56,189,248,.4);font-weight:700}
+
+svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+line{stroke:rgba(56,189,248,.25);stroke-width:1.5;stroke-dasharray:4 4}
+
+.pin{position:absolute;transform:translate(-50%,-50%);cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:5}
+.dot{width:16px;height:16px;border-radius:50%;background:#38bdf8;border:3px solid #040711;box-shadow:0 0 14px #38bdf8;transition:all .25s ease}
+.pin.origin .dot{background:#f472b6;box-shadow:0 0 16px #f472b6}
+.pin.active .dot{transform:scale(1.45);background:#fff;box-shadow:0 0 22px #f472b6}
+.lbl{margin-top:5px;font-size:10px;font-weight:700;background:rgba(4,7,17,.85);border:1px solid rgba(56,189,248,.3);color:#e2e8f0;padding:2px 7px;border-radius:8px;white-space:nowrap}
+.pin.active .lbl{border-color:#f472b6;color:#f472b6}
+
+.card{width:100%;max-width:420px;background:rgba(13,20,38,.95);border:1px solid rgba(244,114,182,.4);border-radius:16px;padding:18px;min-height:148px;display:flex;flex-direction:column;justify-content:center;transition:all .25s ease}
+.c-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.c-tag{font-size:10px;letter-spacing:1.5px;color:#f472b6;font-weight:700}
+.c-count{font-size:10px;color:#64748b}
+.c-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:6px}
+.c-desc{font-size:12.5px;color:#cbd5e1;line-height:1.58}
+.foot{font-size:11px;color:#64748b;margin-top:10px;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="badge">DAY 02 OF 15 // HUBBALLI ARCHIVE</div>
+  <h1>OUR MEMORY COORDINATES</h1>
+  <div class="sub">Tap every glowing pin on the radar to unlock the memory</div>
+</div>
+
+<div class="map-box" id="map">
+  <div class="grid"></div>
+  <svg id="lines"></svg>
+  <div class="city-tag">15.3647° N, 75.1240° E // HUBLI</div>
+</div>
+
+<div class="card" id="card">
+  <div class="c-top">
+    <span class="c-tag" id="ctag">ORIGIN POINT // 22.02.2024</span>
+    <span class="c-count" id="ccount">1 / 7 UNLOCKED</span>
+  </div>
+  <div class="c-title" id="ctitle">The First Text</div>
+  <div class="c-desc" id="cdesc">"Thank you for accepting my request." — That was the very first thing I texted you on February 22, 2024, and it started everything.</div>
+</div>
+
+<div class="foot" id="foot">TAP ALL 7 PINS TO COMPLETE DAY 02</div>
+
+<script>
+const spots=[
+  {x:50,y:17,tag:"ORIGIN // 22.02.2024",label:"22 Feb",title:"The First Message",desc:"\"Thank you for accepting my request.\" — That was the very first thing I texted you on February 22, 2024, and it started everything.",origin:true},
+  {x:23,y:34,tag:"COORDINATE 01",label:"Our School",title:"Our School",desc:"We have infinite memories in there, yaar—so many moments that words can't even begin to describe it all."},
+  {x:75,y:30,tag:"DESHPANDE NAGAR",label:"Sawai Gandharva",title:"Sawai Gandharva Hall",desc:"Where I sat near you and spoke out of nowhere—I hope I made you feel comfortable, and I really hope you still have that small book and Happydent."},
+  {x:22,y:64,tag:"COORDINATE 03",label:"Chinmaya School",title:"Chinmaya School",desc:"I still remember you telling me you fell for me all over again just because of the way I turned and looked at you."},
+  {x:78,y:62,tag:"COORDINATE 04",label:"Mahesh PU College",title:"Mahesh PU College",desc:"Now your college—we had quite some fun there, Vaaridhi helped us out, and we got the chance to work as a team. Here's to working as a team for decades to come."},
+  {x:48,y:48,tag:"LAST YEAR // BDAY",label:"Ashok Nagar Park",title:"Ashok Nagar Park",desc:"My god, this place will haunt me forever—we had so much fun celebrating your birthday, though what happened afterwards... let's just never speak of it again!"},
+  {x:52,y:83,tag:"COORDINATE 06",label:"KGA Ground",title:"KGA Ground",desc:"I hope that sugarcane tasted good—it wasn't prepared by me, sure, but it definitely came with my love."}
+];
+
+const map=document.getElementById('map'),svg=document.getElementById('lines'),seen=new Set([0]);
+
+spots.forEach((s,i)=>{
+  if(i>0){
+    const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+    l.setAttribute('x1',spots[i-1].x+'%');l.setAttribute('y1',spots[i-1].y+'%');
+    l.setAttribute('x2',s.x+'%');l.setAttribute('y2',s.y+'%');
+    svg.appendChild(l);
+  }
+  const p=document.createElement('div');
+  p.className='pin'+(s.origin?' origin':'')+(i===0?' active':'');
+  p.style.left=s.x+'%';p.style.top=s.y+'%';
+  p.innerHTML=`<div class="dot"></div><div class="lbl">${s.label}</div>`;
+  p.onclick=()=>{
+    document.querySelectorAll('.pin').forEach(el=>el.classList.remove('active'));
+    p.classList.add('active');
+    seen.add(i);
+    ctag.textContent=s.tag;
+    ctitle.textContent=s.title;
+    cdesc.textContent=s.desc;
+    ccount.textContent=`${seen.size} / ${spots.length} UNLOCKED`;
+    if(seen.size===spots.length){
+      foot.textContent="ALL 7 COORDINATES EXPLORED // DAY 02 COMPLETE ✓";
+      foot.style.color="#4ade80";
+    }
+  };
+  map.appendChild(p);
+});
+</script>
+</body>
+</html>
