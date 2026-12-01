@@ -6,116 +6,131 @@
 <title>DAY 02 // HUBBALLI MEMORY MAP</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none}
-body{background:radial-gradient(circle at top,#1f070e 0%,#080305 70%,#030102 100%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.shell{width:100%;max-width:420px;background:rgba(16,6,9,.92);border:1px solid rgba(244,63,94,.32);border-radius:26px;padding:22px 18px;box-shadow:0 24px 60px rgba(0,0,0,.85),0 0 30px rgba(225,29,72,.15)}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.badge{font-size:10px;letter-spacing:2px;color:#fb7185;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.35);padding:4px 10px;border-radius:20px;font-weight:700}
-.city{font-size:10px;letter-spacing:1.6px;color:#fda4af;font-weight:600}
-.title{font-size:19px;font-weight:800;color:#fff;margin-bottom:4px}
-.sub{font-size:12px;color:#fecdd3;opacity:.82;margin-bottom:18px}
+body{background:#070305;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:12px}
 
-.timeline{position:relative;padding-left:22px;display:flex;flex-direction:column;gap:12px}
-.timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,#f43f5e,rgba(244,63,94,.2))}
+.app{width:100%;max-width:430px;background:#0d0508;border:1px solid rgba(244,63,94,.35);border-radius:28px;overflow:hidden;box-shadow:0 25px 65px rgba(0,0,0,.9),0 0 35px rgba(225,29,72,.18);display:flex;flex-direction:column}
 
-.pin{position:relative;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px 15px;cursor:pointer;transition:all .22s ease}
-.pin:active{transform:scale(.98)}
-.pin.open{background:rgba(244,63,94,.12);border-color:#f43f5e}
-.dot{position:absolute;left:-20px;top:18px;width:12px;height:12px;border-radius:50%;background:#18060a;border:2.5px solid #f43f5e;box-shadow:0 0 10px rgba(244,63,94,.6)}
-.pin.open .dot{background:#f43f5e}
+/* Top HUD */
+.hud{padding:16px 18px 12px;background:linear-gradient(180deg,rgba(28,8,14,.95),rgba(13,5,8,.9));border-bottom:1px solid rgba(244,63,94,.2)}
+.hud-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.badge{font-size:9.5px;letter-spacing:2px;color:#fb7185;background:rgba(244,63,94,.14);border:1px solid rgba(244,63,94,.38);padding:3px 9px;border-radius:20px;font-weight:700}
+.coords{font-size:9.5px;letter-spacing:1.4px;color:#fda4af;font-family:monospace}
+.title{font-size:17px;font-weight:800;color:#fff}
+.sub{font-size:11px;color:#fecdd3;opacity:.8;margin-top:2px}
 
-.pin-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.pin-name{font-size:14px;font-weight:700;color:#fff}
-.pin-tag{font-size:10px;letter-spacing:1px;color:#fda4af;background:rgba(244,63,94,.15);padding:3px 8px;border-radius:10px;white-space:nowrap}
-.pin-loc{font-size:11px;color:#a8a29e;margin-top:3px}
-.pin-note{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(244,63,94,.3);font-size:12.5px;line-height:1.5;color:#ffe4e6}
-.pin.open .pin-note{display:block}
+/* Interactive Map Canvas */
+.map-box{position:relative;width:100%;height:340px;background:radial-gradient(circle at 50% 45%,#1b0910 0%,#080305 100%);overflow:hidden}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(244,63,94,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(244,63,94,.07) 1px,transparent 1px);background-size:28px 28px}
+.map-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* Map Watermark */
+.city-watermark{position:absolute;bottom:10px;right:14px;font-size:10px;letter-spacing:3px;color:rgba(253,164,175,.22);font-weight:800;pointer-events:none}
+
+/* Pins */
+.pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:2;display:flex;flex-direction:column;align-items:center;transition:transform .2s ease}
+.pin:active{transform:translate(-50%,-100%) scale(.92)}
+.pin-bubble{background:rgba(20,7,11,.92);border:1.5px solid rgba(244,63,94,.65);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.7);margin-bottom:4px;transition:all .2s ease}
+.pin-head{width:24px;height:24px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1c080d;border:2px solid #f43f5e;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(244,63,94,.5);transition:all .2s ease}
+.pin-num{transform:rotate(45deg);font-size:10px;font-weight:800;color:#fda4af}
+
+.pin.active{z-index:5}
+.pin.active .pin-bubble{background:#f43f5e;color:#fff;border-color:#fff;box-shadow:0 0 16px rgba(244,63,94,.8)}
+.pin.active .pin-head{background:#f43f5e;border-color:#fff;transform:rotate(-45deg) scale(1.18)}
+.pin.active .pin-num{color:#fff}
+.pulse{position:absolute;bottom:-4px;width:14px;height:14px;border-radius:50%;background:rgba(244,63,94,.45);animation:ping 1.6s infinite;display:none}
+.pin.active .pulse{display:block}
+@keyframes ping{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+
+/* Bottom Memory Drawer */
+.drawer{padding:16px 18px 18px;background:linear-gradient(180deg,#15060b,#0b0306);border-top:1px solid rgba(244,63,94,.32)}
+.d-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.chap-tag{font-size:10px;letter-spacing:1.8px;color:#fb7185;font-weight:800}
+.loc-tag{font-size:10.5px;color:#a8a29e}
+.place-name{font-size:16.5px;font-weight:800;color:#fff;margin-bottom:8px}
+.memory-box{background:rgba(244,63,94,.09);border:1px solid rgba(244,63,94,.25);border-radius:14px;padding:12px 13px;font-size:12.5px;line-height:1.52;color:#ffe4e6;min-height:76px;display:flex;align-items:center}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.nav-btn{flex:1;padding:10px;border-radius:12px;border:1px solid rgba(244,63,94,.35);background:rgba(255,255,255,.04);color:#fda4af;font-size:11.5px;font-weight:700;cursor:pointer;transition:all .15s ease}
+.nav-btn:active{transform:scale(.97)}
+.nav-btn.primary{background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;border:none}
 </style>
 </head>
 <body>
-<div class="shell">
-  <div class="top">
-    <span class="badge">DAY 02 // OUR HUBBALLI</span>
-    <span class="city">7 CORNERS OF US</span>
+<div class="app">
+  <div class="hud">
+    <div class="hud-top">
+      <span class="badge">DAY 02 // HUBBALLI MAP</span>
+      <span class="coords">15.3647° N, 75.1240° E</span>
+    </div>
+    <div class="title">Our World Across Hubballi</div>
+    <div class="sub">Tap any pin on the map to unlock our memory</div>
   </div>
-  <div class="title">Places That Hold Our Story</div>
-  <div class="sub">Tap each pin in Hubballi to unlock the memory</div>
 
-  <div class="timeline">
-    <div class="pin open" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Our School</div>
-        <div class="pin-tag">CHAPTER 01</div>
-      </div>
-      <div class="pin-loc">Hubballi</div>
-      <div class="pin-note">umm sam we have infinty memories in there yaar cant describe it</div>
+  <div class="map-box" id="map">
+    <div class="map-grid"></div>
+    <svg class="map-svg" viewBox="0 0 400 340" preserveAspectRatio="none">
+      <!-- Stylized Hubballi Roads -->
+      <path d="M-10,70 Q120,95 210,60 T410,85" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+      <path d="M40,-10 Q95,140 75,350" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+      <path d="M295,-10 Q260,160 320,350" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="5"/>
+      <path d="M-10,245 Q180,210 410,265" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="4"/>
+      <!-- Connected Memory Route -->
+      <polyline points="72,78 158,64 132,148 238,124 328,96 296,196 196,238 98,274" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5,5" opacity="0.65"/>
+    </svg>
+    <div class="city-watermark">HUBBALLI // 08 PINS</div>
+  </div>
+
+  <div class="drawer">
+    <div class="d-top">
+      <span class="chap-tag" id="dChap">CHAPTER 01 OF 08</span>
+      <span class="loc-tag" id="dLoc">Hubballi</span>
     </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Sawai Gandharva Hall</div>
-        <div class="pin-tag">CHAPTER 02</div>
-      </div>
-      <div class="pin-loc">Hubballi</div>
-      <div class="pin-note">i sat near you and spoke out of nowhere i hope i made u feel comfortable and i hopee u have that small book and happydent</div>
-    </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Chinmaya School</div>
-        <div class="pin-tag">CHAPTER 03</div>
-      </div>
-      <div class="pin-loc">Hubballi</div>
-      <div class="pin-note">i remeber u saying u fell for me agian the way i turned and looked at u</div>
-    </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Mahesh PU</div>
-        <div class="pin-tag">CHAPTER 04</div>
-      </div>
-      <div class="pin-loc">Hubballi</div>
-      <div class="pin-note">now which is ur college we had quite fun vaaridhi has helped us and we had the opportunity to work has a team and i hope we work as a team for long decades</div>
-    </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Ashok Nagar Park</div>
-        <div class="pin-tag">CHAPTER 05</div>
-      </div>
-      <div class="pin-loc">Ashok Nagar, Hubballi</div>
-      <div class="pin-note">my god it will haunt me forever we had fun but afterwards i dont want to say</div>
-    </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">KGA Ground</div>
-        <div class="pin-tag">CHAPTER 06</div>
-      </div>
-      <div class="pin-loc">Hubballi</div>
-      <div class="pin-note">umm i hope that sugar cane tasted good it wasnt prepared by me but it hadmy love</div>
-    </div>
-
-    <div class="pin" onclick="togglePin(this)">
-      <div class="dot"></div>
-      <div class="pin-head">
-        <div class="pin-name">Akash Villaments · 1st Floor Balcony</div>
-        <div class="pin-tag">CHAPTER 07</div>
-      </div>
-      <div class="pin-loc">Opposite Little Stars, Hubballi</div>
-      <div class="pin-note">through the balcony of yours we had created a world of ours</div>
+    <div class="place-name" id="dTitle">Sawai Gandharva Hall</div>
+    <div class="memory-box" id="dNote">I sat near you and spoke out of nowhere—I hope I made you feel comfortable, and I really hope you still have that small book and Happydent.</div>
+    <div class="nav-row">
+      <button class="nav-btn" onclick="step(-1)">◄ PREV PIN</button>
+      <button class="nav-btn primary" onclick="step(1)">NEXT PIN ►</button>
     </div>
   </div>
 </div>
 
 <script>
-function togglePin(el){
-  el.classList.toggle('open');
+const places=[
+  {x:18,y:25,short:"Sawai Hall",name:"Sawai Gandharva Hall",loc:"Hubballi",note:"I sat near you and spoke out of nowhere—I hope I made you feel comfortable, and I really hope you still have that small book and Happydent."},
+  {x:40,y:21,short:"Chinmaya",name:"Chinmaya School",loc:"Hubballi",note:"I still remember you telling me you fell for me all over again just by the way I turned and looked at you."},
+  {x:33,y:46,short:"Our School",name:"Our School",loc:"Hubballi",note:"Umm Sam, we have infinite memories in there, yaar—words just can't describe it."},
+  {x:60,y:39,short:"Akash Balcony",name:"Akash Villaments · 1st Floor Balcony",loc:"Opposite Little Stars, Hubballi",note:"Through your balcony, we had created a whole world of our own."},
+  {x:82,y:31,short:"ISKCON",name:"ISKCON Temple",loc:"Hubballi",note:"Where we walked those 7 rounds together."},
+  {x:74,y:60,short:"KGA Ground",name:"KGA Ground",loc:"Hubballi",note:"Umm, I hope that sugarcane juice tasted good—it wasn't prepared by me, sure, but it had all my love in it."},
+  {x:49,y:73,short:"Ashok Park",name:"Ashok Nagar Park",loc:"Ashok Nagar, Hubballi",note:"My god, this place will stay with me forever—we had so much fun, though what happened afterward is something I'd rather leave unsaid."},
+  {x:25,y:83,short:"Mahesh PU",name:"Mahesh PU",loc:"Hubballi",note:"Now your college—we had so much fun here. Vaaridhi helped us out, and we got the chance to work as a team; I hope we keep working as a team for decades to come."}
+];
+
+const map=document.getElementById('map');
+let cur=0;
+
+places.forEach((p,i)=>{
+  const el=document.createElement('div');
+  el.className='pin'+(i===0?' active':'');
+  el.style.left=p.x+'%';
+  el.style.top=p.y+'%';
+  el.innerHTML=`<div class="pin-bubble">${p.short}</div><div class="pin-head"><span class="pin-num">${i+1}</span></div><div class="pulse"></div>`;
+  el.onclick=()=>selectPin(i);
+  map.appendChild(el);
+});
+
+function selectPin(i){
+  cur=i;
+  document.querySelectorAll('.pin').forEach((el,idx)=>el.classList.toggle('active',idx===i));
+  const p=places[i];
+  document.getElementById('dChap').textContent=`CHAPTER 0${i+1} OF 08`;
+  document.getElementById('dLoc').textContent=p.loc;
+  document.getElementById('dTitle').textContent=p.name;
+  document.getElementById('dNote').textContent=p.note;
+}
+
+function step(dir){
+  selectPin((cur+dir+places.length)%places.length);
 }
 </script>
 </body>
